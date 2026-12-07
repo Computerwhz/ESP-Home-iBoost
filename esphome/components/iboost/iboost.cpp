@@ -368,72 +368,62 @@ namespace esphome {
                 if (pkt_size >= 3 && radio.crcok()) { // We have a valid packet with some data
                     rxTimer = millis();
                     rxLQI = radio.getLQI();
-<<<<<<< HEAD
+
                     const char *packet_source = "Unknown";
                     if (packet[2] == PACKET_BUDDY) packet_source = "Buddy";
                     else if (packet[2] == PACKET_IBOOST) packet_source = "iBoost";
                     else if (packet[2] == PACKET_SENDER) packet_source = "Sender";
+
                     ESP_LOGI(TAG, "Received %s packet addr=%02x%02x len=%u RSSI=%d LQI=%u",
                              packet_source, packet[0], packet[1], pkt_size,
                              radio.getRSSIdbm(), rxLQI);
+
+                    // Publish received signal quality
+                    if (signal_lqi) signal_lqi->publish_state(rxLQI);
+
+                    // Serial debugging output
                     Serial.print("Got packet from ");
-                    if (packet[2] == PACKET_BUDDY) Serial.print("Buddy,");
-                    else if (packet[2] == PACKET_IBOOST) Serial.print("iBoost,");
-                    else if (packet[2] == PACKET_SENDER) Serial.print("Sender,");
-                    else Serial.print("Unknown,");
-                    Serial.print("Address=0x");
+                    Serial.print(packet_source);
+                    Serial.print(",Address=0x");
+
                     sprintf(pbuf, "%02x", packet[0]);
                     Serial.print(pbuf);
                     sprintf(pbuf, "%02x", packet[1]);
                     Serial.print(pbuf);
-                    // Debug output
-                    /*for (int i = 0; i < pkt_size; i++) {
-                      sprintf(pbuf, "%02x", packet[i]);
-                      Serial.print(pbuf); //packet[i], HEX);
-                      Serial.print(",");
-                    }*/
+
                     Serial.print(",len=");
                     Serial.print(pkt_size);
-                    Serial.print(" Signal="); // for field tests to check the signal strength
+                    Serial.print(" Signal=");
                     Serial.print(radio.getRSSIdbm());
-                    Serial.print(" LQI="); // for field tests to check the signal quality
+                    Serial.print(" LQI=");
                     Serial.println(rxLQI);
-                    if ((packet[2] == PACKET_BUDDY && pkt_size == BUDDY_REQUEST_PACKET_LEN)  // buddy request
-=======
-                    {
-                        const char *pkt_type = (packet[2] == PACKET_BUDDY) ? "Buddy" :
-                                               (packet[2] == PACKET_IBOOST) ? "iBoost" :
-                                               (packet[2] == PACKET_SENDER) ? "Sender" : "Unknown";
-                        ESP_LOGD(TAG, "Got packet from %s, Address=0x%02x%02x, len=%d, Signal=%d, LQI=%d",
-                                 pkt_type, packet[0], packet[1], pkt_size, radio.getRSSIdbm(), rxLQI);
-                    }
-                    if (signal_lqi) signal_lqi->publish_state(rxLQI);
-                    if ((packet[2] == PACKET_BUDDY && pkt_size == 29) // buddy request
->>>>>>> upstream/main
+
+                    if ((packet[2] == PACKET_BUDDY && pkt_size == BUDDY_REQUEST_PACKET_LEN)
                         ||
-                        (packet[2] == PACKET_SENDER && pkt_size >= SENDER_HEARTBEAT_MIN_LEN)  // sender export or heartbeat packet
+                        (packet[2] == PACKET_SENDER && pkt_size >= SENDER_HEARTBEAT_MIN_LEN)
                     ) {
-                        if (rxLQI < addressLQI) { // is the signal stronger than the previous/none
+                        if (rxLQI < addressLQI) {
                             const bool first_address = !addressValid;
                             addressLQI = rxLQI;
-                            address[0] = packet[0]; // save the address of the packet	0x1c7b; //
+                            address[0] = packet[0];
                             address[1] = packet[1];
                             addressValid = true;
-<<<<<<< HEAD
+
                             ESP_LOGI(TAG, "Learned sender address %02x%02x from %s packet len=%u (LQI=%u)",
                                      address[0], address[1],
                                      packet[2] == PACKET_BUDDY ? "buddy" : "sender",
                                      pkt_size, rxLQI);
+
                             if (first_address && heating_mode != nullptr) {
                                 heating_mode->publish_state("Sender detected, waiting for iBoost reply");
                                 pingTimer = millis() - 10000;
                             }
+
                             Serial.print("Updated the address to:");
                             sprintf(pbuf, "%02x,%02x", address[0], address[1]);
                             Serial.println(pbuf);
-=======
-                            ESP_LOGD(TAG, "Updated the address to: %02x,%02x", address[0], address[1]);
->>>>>>> upstream/main
+                        }
+
                         }
                     }
                     ledTimer = millis();
