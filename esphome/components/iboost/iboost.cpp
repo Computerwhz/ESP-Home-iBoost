@@ -368,6 +368,7 @@ namespace esphome {
                 if (pkt_size >= 3 && radio.crcok()) { // We have a valid packet with some data
                     rxTimer = millis();
                     rxLQI = radio.getLQI();
+<<<<<<< HEAD
                     const char *packet_source = "Unknown";
                     if (packet[2] == PACKET_BUDDY) packet_source = "Buddy";
                     else if (packet[2] == PACKET_IBOOST) packet_source = "iBoost";
@@ -398,6 +399,17 @@ namespace esphome {
                     Serial.print(" LQI="); // for field tests to check the signal quality
                     Serial.println(rxLQI);
                     if ((packet[2] == PACKET_BUDDY && pkt_size == BUDDY_REQUEST_PACKET_LEN)  // buddy request
+=======
+                    {
+                        const char *pkt_type = (packet[2] == PACKET_BUDDY) ? "Buddy" :
+                                               (packet[2] == PACKET_IBOOST) ? "iBoost" :
+                                               (packet[2] == PACKET_SENDER) ? "Sender" : "Unknown";
+                        ESP_LOGD(TAG, "Got packet from %s, Address=0x%02x%02x, len=%d, Signal=%d, LQI=%d",
+                                 pkt_type, packet[0], packet[1], pkt_size, radio.getRSSIdbm(), rxLQI);
+                    }
+                    if (signal_lqi) signal_lqi->publish_state(rxLQI);
+                    if ((packet[2] == PACKET_BUDDY && pkt_size == 29) // buddy request
+>>>>>>> upstream/main
                         ||
                         (packet[2] == PACKET_SENDER && pkt_size >= SENDER_HEARTBEAT_MIN_LEN)  // sender export or heartbeat packet
                     ) {
@@ -407,6 +419,7 @@ namespace esphome {
                             address[0] = packet[0]; // save the address of the packet	0x1c7b; //
                             address[1] = packet[1];
                             addressValid = true;
+<<<<<<< HEAD
                             ESP_LOGI(TAG, "Learned sender address %02x%02x from %s packet len=%u (LQI=%u)",
                                      address[0], address[1],
                                      packet[2] == PACKET_BUDDY ? "buddy" : "sender",
@@ -418,6 +431,9 @@ namespace esphome {
                             Serial.print("Updated the address to:");
                             sprintf(pbuf, "%02x,%02x", address[0], address[1]);
                             Serial.println(pbuf);
+=======
+                            ESP_LOGD(TAG, "Updated the address to: %02x,%02x", address[0], address[1]);
+>>>>>>> upstream/main
                         }
                     }
                     ledTimer = millis();

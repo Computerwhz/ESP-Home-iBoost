@@ -128,6 +128,11 @@ sensor:
       device_class: duration
       icon: "mdi:timer-outline"
 
+    signal_lqi:
+      name: "iBoost Signal LQI"
+      accuracy_decimals: 0
+      icon: "mdi:signal-cellular-outline"
+
 # Ensure `text_sensor:` is at the correct level
 #text_sensor:
 #  - platform: cc1101
