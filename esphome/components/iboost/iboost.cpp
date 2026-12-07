@@ -423,8 +423,6 @@ namespace esphome {
                             sprintf(pbuf, "%02x,%02x", address[0], address[1]);
                             Serial.println(pbuf);
                         }
-
-                        }
                     }
                     ledTimer = millis();
                     rxState = RXSTATE_PROCESS_PACKET;
